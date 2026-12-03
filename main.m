@@ -1,8 +1,21 @@
 %% TODO
 
-% Single eclipse calculator block
 % Verify noise levels for SS
-% Noise in ST?
+% Measured angle in SS 180
+% Verify set modes
+% Add control
+%   - De-tumbling (Lorenzo)
+%       - IMU omega
+%   - Non-linear pointing (Alessandro)
+%       - IMU omega
+%       - IMU Euler 312
+%   - Linear pointing (Neha)
+%       - IMU omega
+%       - ST Euler 312
+%   - Safe Mode (Misha)
+%       - IMU omega
+% Add dead reckoning to IMU (Misha)
+% Add magnetorquer (Misha)
 
 
 %% Initialization
@@ -20,7 +33,7 @@ load_system(fullfile(ROOT, 'library', 'library.slx'));
 
 % Model Parameters
 MODEL.fixedStep = 0.1;
-MODEL.usePerts = 0;
+MODEL.usePerts = 1;
 
 % Model Initialization
 [CONSTS, ORBIT, SC, SS, ST, IMU, INITIAL] = initialize(MODEL.fixedStep);
