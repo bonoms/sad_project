@@ -81,43 +81,27 @@ G = 1361;
 eta = [0 0 0 0 0 0 0.25 0.25 0 0];
 packing = 0.8;
 
-SS.P_vec = G * SC.Area .* eta * packing;
-SS.P_max   = sum(SS.P_vec);
-SS.k_scale = 2e-2;
-SS.Bias    = 5e-3 * SS.P_max;  
-SS.sigma_W     = 1e-2 * SS.P_max;   % white
-SS.sigma_P     = 5e-3 * SS.P_max;   % pink
-SS.sigma_B     = 1e-4 * SS.P_max;   % brown
+SS.P_vec    = G * SC.Area .* eta * packing;
+SS.P_max    = sum(SS.P_vec);
+SS.k_scale  = 2e-2;
+SS.Bias     = 5e-3 * SS.P_max;  
+SS.ctime    = 100;
+SS.sigma_W  = 1e-2 * SS.P_max;   % white
+SS.sigma_P  = 5e-3 * SS.P_max;   % pink
+SS.sigma_B  = 1e-4 * SS.P_max;   % brown
 
 % STAR TRACKER
 % Based on CubeStar Gen 2
-% all accuracies are given in the sense of rotation 
 
-phi_mis = 1e-7; % given in 312 notation
-theta_mis = 1e-7;
-psi_mis = 1e-7;
+ST.Bias = skew(deg2rad(0.0004) * randn(1, 3));
+ST.A_misalign = skew(1e-7 * randn(1, 3));
+ST.A_error = skew(deg2rad([0.2 0.2 0.6] / 3) .* randn(1, 3));
 
-ST.A_misalign = [1 phi_mis -theta_mis; % this should act also as any bias
-                 -phi_mis 1 psi_mis;
-                 phi_mis -psi_mis 1];
+ST.Delay = floor(1 / fixedStep);
+ST.Hold = ceil(1 / fixedStep) * fixedStep;
 
-% Sensor star tracker bias matrix
-sigma_bias = deg2rad(0.0004);
-
-bias_1 = sigma_bias*randn();
-bias_2 = sigma_bias*randn();
-bias_3 = sigma_bias*randn();
-
-ST.Bias = diag([bias_1, bias_2, bias_3]);  % pure stretching matrix
-
-
-% Star tracker accuracy and tolerated slew rate
-% phi theta are 0.02 and psi is 0.06
-ST.Phi_Acc = deg2rad(0.2 / 3); % divided by 3 since it's reported as 3 sigma
-ST.Theta_Acc = deg2rad(0.2 / 3);
-ST.Psi_Acc = deg2rad(0.6 / 3); % defined as roll axis
-
-ST.Max_Slew_Rate = deg2rad(0.3); % original of star sensor is 0.3
+ST.Max_Slew_Rate = deg2rad(0.3);
+ST.Sun_Size = deg2rad(90);
 
 
 % Inertial Measurement Unit
@@ -125,17 +109,21 @@ ST.Max_Slew_Rate = deg2rad(0.3); % original of star sensor is 0.3
 IMU.SF = 2e-3;
 IMU.SF_N = 2e-3;
 IMU.SF_A = 0;
-IMU.Bias = deg2rad(0.07) * randn();
+
+IMU.Bias = deg2rad(0.07) * randn(1, 3);
+IMU.A_misalign = skew(deg2rad(0.25) * randn(3, 1));
+
+IMU.ctime = 100;                                        % Correlation time [s]
+IMU.D_wn  = deg2rad(0.002);                             % Rate Noise Density [rad/s/sqrt(Hz)]
+IMU.D_b   = deg2rad(0.8 / 3600) * 2 / sqrt(IMU.ctime);  % In-Run Bias Stability [rad/s^(3/2)]
+IMU.D_rw  = 0;                                          % Rate Random Walk [rad/s^(3/2)]
+
 IMU.Sat_High = deg2rad(125);
 IMU.Sat_Low = deg2rad(-125);
+
 IMU.Delay = floor(1 / 4250 / fixedStep);
 IMU.Hold = ceil(1 / 4250 / fixedStep) * fixedStep;
-IMU.sigma_W = deg2rad(0.051);
-
-e = deg2rad(0.25) * randn(3, 1);
-IMU.A_misalign = [  1   -e(3)  e(2);
-                   e(3)   1   -e(1);
-                  -e(2)  e(1)   1  ];
+IMU.q = deg2rad(1 / 10485760);
 
 
 %% Initial conditions
@@ -149,4 +137,11 @@ INITIAL.omega = deg2rad([1 1 1])' * 0;
 % Attitude
 INITIAL.euler = deg2rad([180 0 0])';
 
+end
+
+
+function S = skew(v)
+S = [  1   -v(3)  v(2);
+      v(3)   1   -v(1);
+     -v(2)  v(1)   1  ];
 end
