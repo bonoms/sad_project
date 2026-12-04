@@ -3,16 +3,15 @@
 % Verify set modes
 % Add control
 %   - De-tumbling (Lorenzo)
-%       - IMU omega
+%       - MM B measurements (B-dot method)
 %   - Non-linear pointing (Alessandro)
-%       - IMU omega
-%       - IMU Euler 312
+%       - omega
+%       - ST Euler 312
 %   - Linear pointing (Neha)
-%       - IMU omega
+%       - omega
 %       - ST Euler 312
 %   - Safe Mode (Misha)
-%       - IMU omega
-% Add dead reckoning to IMU (Misha)
+%       - omega
 % Add magnetorquer (Misha)
 
 
@@ -34,7 +33,7 @@ MODEL.fixedStep = 0.1;
 MODEL.usePerts = 0;
 
 % Model Initialization
-[CONSTS, ORBIT, SC, SS, ST, IMU, INITIAL] = initialize(MODEL.fixedStep);
+[CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL] = initialize(MODEL.fixedStep);
 
 
 %% Simulation

@@ -1,21 +1,23 @@
-function [CONSTS, ORBIT, SC, SS, ST, IMU, INITIAL] = initialize(fixedStep)
+function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL] = initialize(fixedStep)
 
 %% Physical Constants
 
-CONSTS.mu_E = astroConstants(13);
-CONSTS.R_E = astroConstants(23);
+CONSTS.mu = astroConstants(13);
+CONSTS.R_mean = astroConstants(23);
+f = astroConstants(43);
+CONSTS.R_eq = CONSTS.R_mean / (1 - f)^(1 / 3);
 
 %% Spacecraft Orbital Parameters
 
 % Keplerian elements
 height = 2000;
-ORBIT.sma = CONSTS.R_E + height;
+ORBIT.sma = CONSTS.R_mean + height;
 ORBIT.ecc = 0.001;
 ORBIT.inc = deg2rad(30);
 ORBIT.raan = 0;
 ORBIT.aop = 0;
 
-ORBIT.n = sqrt(CONSTS.mu_E / ORBIT.sma^3);
+ORBIT.n = sqrt(CONSTS.mu / ORBIT.sma^3);
 ORBIT.T = 2 * pi / ORBIT.n;
 
 %% Spacecraft Physical Parameters
@@ -95,8 +97,9 @@ SS.D_wn     = 1e-2 * SS.P_max;   % white
 SS.D_b      = 5e-3 * SS.P_max;   % pink
 SS.D_rw     = 1e-4 * SS.P_max;   % brown
 
-SS.Delay = floor(0.1 / fixedStep);
-SS.Hold = ceil(0.1 / fixedStep) * fixedStep;
+SS.Sample_Time = 0.1;
+SS.Delay = floor(SS.Sample_Time / fixedStep);
+SS.Hold = ceil(SS.Sample_Time / fixedStep) * fixedStep;
 
 % STAR TRACKER
 % Based on CubeStar Gen 2
@@ -105,12 +108,36 @@ ST.Bias = skew(deg2rad(0.0004) * randn(1, 3));
 ST.A_misalign = skew(1e-7 * randn(1, 3));
 ST.A_error = skew(deg2rad([0.2 0.2 0.6] / 3) .* randn(1, 3));
 
-ST.Delay = floor(1 / fixedStep);
-ST.Hold = ceil(1 / fixedStep) * fixedStep;
+ST.Sample_Time = 1;
+ST.Delay = floor(ST.Sample_Time / fixedStep);
+ST.Hold = ceil(ST.Sample_Time / fixedStep) * fixedStep;
 
 ST.Max_Slew_Rate = deg2rad(0.3);
 ST.Sun_Size = deg2rad(90);
 
+% Magnetometer
+% Based on PNI RM3100
+MM.SF   = 0;
+MM.SF_N = 5e-3;
+MM.SF_A = 0;
+
+MM.Bias = 8e-9 * randn(1, 3);
+MM.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
+
+MM.ctime = 100;
+MM.D_wn  = 15e-9 * sqrt(2 * fixedStep);
+MM.D_b   = 0;
+MM.D_rw  = 0;
+
+MM.Sat_High =  800e-6;
+MM.Sat_Low  = -800e-6;
+
+MM.Sample_Time = 1 / 37;
+MM.Delay = floor(MM.Sample_Time / fixedStep);
+MM.Hold  = ceil(MM.Sample_Time / fixedStep) * fixedStep;
+MM.q     = 1 / 75 * 1e-6;
+
+MM.f_cutoff = 0.5;
 
 % Inertial Measurement Unit
 % Based on Analog Devices ADIS16495-1
@@ -129,8 +156,9 @@ IMU.D_rw  = 0;                                          % Rate Random Walk [rad/
 IMU.Sat_High = deg2rad(125);
 IMU.Sat_Low = deg2rad(-125);
 
-IMU.Delay = floor(1 / 4250 / fixedStep);
-IMU.Hold = ceil(1 / 4250 / fixedStep) * fixedStep;
+IMU.Sample_Time = 1 / 4250;
+IMU.Delay = floor(IMU.Sample_Time / fixedStep);
+IMU.Hold = ceil(IMU.Sample_Time / fixedStep) * fixedStep;
 IMU.q = deg2rad(1 / 10485760);
 
 
