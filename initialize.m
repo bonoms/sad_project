@@ -79,16 +79,24 @@ SC.SS_Signal_Threshold = 0.5;
 % SUN SENSOR
 G = 1361;
 eta = [0 0 0 0 0 0 0.25 0.25 0 0];
-packing = 0.8;
+k_pack = 0.8;
 
-SS.P_vec    = G * SC.Area .* eta * packing;
-SS.P_max    = sum(SS.P_vec);
-SS.k_scale  = 2e-2;
-SS.Bias     = 5e-3 * SS.P_max;  
+SS.P_vec = G * SC.Area .* eta * k_pack;
+SS.P_max = sum(SS.P_vec);
+
+SS.SF      = 2e-2;
+SS.SF_N    = 0;
+SS.SF_A    = 0;
+
+SS.Bias     = 5e-3 * SS.P_max;
+
 SS.ctime    = 100;
-SS.sigma_W  = 1e-2 * SS.P_max;   % white
-SS.sigma_P  = 5e-3 * SS.P_max;   % pink
-SS.sigma_B  = 1e-4 * SS.P_max;   % brown
+SS.D_wn     = 1e-2 * SS.P_max;   % white
+SS.D_b      = 5e-3 * SS.P_max;   % pink
+SS.D_rw     = 1e-4 * SS.P_max;   % brown
+
+SS.Delay = floor(0.1 / fixedStep);
+SS.Hold = ceil(0.1 / fixedStep) * fixedStep;
 
 % STAR TRACKER
 % Based on CubeStar Gen 2

@@ -1,7 +1,5 @@
 %% TODO
 
-% Verify noise levels for SS
-% Measured angle in SS 180
 % Verify set modes
 % Add control
 %   - De-tumbling (Lorenzo)
@@ -18,7 +16,7 @@
 % Add magnetorquer (Misha)
 
 
-%% Initialization
+%% Console & Path
 
 clear;
 close all;
@@ -29,19 +27,19 @@ addpath(ROOT, fullfile(ROOT, 'library'));
 load_system(fullfile(ROOT, 'library', 'library.slx'));
 
 
-%% Simulation
+%% Initialization
 
 % Model Parameters
 MODEL.fixedStep = 0.1;
-MODEL.usePerts = 1;
+MODEL.usePerts = 0;
 
 % Model Initialization
 [CONSTS, ORBIT, SC, SS, ST, IMU, INITIAL] = initialize(MODEL.fixedStep);
 
 
-%% Simulink
+%% Simulation
 
-MODEL.stopTime = ORBIT.T * 0.25;
+MODEL.stopTime = ORBIT.T * 0.25 * 4;
 MODEL.out = sim(fullfile(ROOT, 'aura_mission.slx'), ...
     "StopTime", "MODEL.stopTime", ...
     "SolverType", "Fixed-step", ...
