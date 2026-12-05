@@ -31,10 +31,10 @@ load_system(fullfile(ROOT, 'library', 'library.slx'));
 
 % Model Parameters
 MODEL.fixedStep = 0.1;
-MODEL.usePerts = 0;
+MODEL.usePerts = 1;
 
 % Model Initialization
-[CONSTS, ORBIT, SC, SS, ST, IMU, INITIAL] = initialize(MODEL.fixedStep);
+[CONSTS, ORBIT, SC, SS, ST, IMU, CTR, INITIAL] = initialize(MODEL.fixedStep);
 
 
 %% Simulation

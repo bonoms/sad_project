@@ -1,4 +1,4 @@
-function [CONSTS, ORBIT, SC, SS, ST, IMU, INITIAL] = initialize(fixedStep)
+function [CONSTS, ORBIT, SC, SS, ST, IMU, CTR, INITIAL] = initialize(fixedStep)
 
 %% Physical Constants
 
@@ -101,7 +101,6 @@ SS.Hold = ceil(0.1 / fixedStep) * fixedStep;
 % STAR TRACKER
 % Based on CubeStar Gen 2
 
-ST.Bias = skew(deg2rad(0.0004) * randn(1, 3));
 ST.A_misalign = skew(1e-7 * randn(1, 3));
 ST.A_error = skew(deg2rad([0.2 0.2 0.6] / 3) .* randn(1, 3));
 
@@ -114,6 +113,7 @@ ST.Sun_Size = deg2rad(90);
 
 % Inertial Measurement Unit
 % Based on Analog Devices ADIS16495-1
+
 IMU.SF = 2e-3;
 IMU.SF_N = 2e-3;
 IMU.SF_A = 0;
@@ -133,6 +133,16 @@ IMU.Delay = floor(1 / 4250 / fixedStep);
 IMU.Hold = ceil(1 / 4250 / fixedStep) * fixedStep;
 IMU.q = deg2rad(1 / 10485760);
 
+%% Control
+
+% Detumble
+
+CTR.detumble.k = 1e16;
+
+% Repointing
+
+% Target tracking
+
 
 %% Initial conditions
 
@@ -140,7 +150,7 @@ IMU.q = deg2rad(1 / 10485760);
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad([1 1 1])' * 0;
+INITIAL.omega = deg2rad([1 1 1])';
 
 % Attitude
 INITIAL.euler = deg2rad([180 0 0])';
