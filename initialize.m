@@ -165,7 +165,7 @@ IMU.q = deg2rad(1 / 10485760);
 
 % Detumble
 
-CTR.detumble.k = -1e5;
+CTR.detumble.k = -1e6;
 
 % Repointing
 
@@ -177,10 +177,10 @@ CTR.detumble.k = -1e5;
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad([10 10 10])';
+INITIAL.omega = deg2rad(3 * randn(1, 3));
 
 % Attitude
-INITIAL.euler = deg2rad([180 0 0])';
+INITIAL.euler = deg2rad([0 0 0])';
 
 end
 
