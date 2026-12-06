@@ -1,4 +1,4 @@
-function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL] = initialize(fixedStep)
+function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL, CTR] = initialize(fixedStep)
 
 %% Physical Constants
 
@@ -161,6 +161,15 @@ IMU.Delay = floor(IMU.Sample_Time / fixedStep);
 IMU.Hold = ceil(IMU.Sample_Time / fixedStep) * fixedStep;
 IMU.q = deg2rad(1 / 10485760);
 
+%% Control
+
+% Detumble
+
+CTR.detumble.k = -1e5;
+
+% Repointing
+
+% Target tracking
 
 %% Initial conditions
 
@@ -168,7 +177,7 @@ IMU.q = deg2rad(1 / 10485760);
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad([1 1 1])' * 0;
+INITIAL.omega = deg2rad([10 10 10])';
 
 % Attitude
 INITIAL.euler = deg2rad([180 0 0])';
