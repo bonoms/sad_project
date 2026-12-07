@@ -1,4 +1,4 @@
-function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL] = initialize(fixedStep)
+function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, INITIAL] = initialize(fixedStep)
 
 %% Physical Constants
 
@@ -160,6 +160,20 @@ IMU.Sample_Time = 1 / 4250;
 IMU.Delay = floor(IMU.Sample_Time / fixedStep);
 IMU.Hold = ceil(IMU.Sample_Time / fixedStep) * fixedStep;
 IMU.q = deg2rad(1 / 10485760);
+
+
+%% Actuators
+
+% Magnetic Torquer
+% Based on CubeSpace Gen2 CubeTorquer CR0006
+MT.m_max = 0.63;
+MT.T_coil = 7.6e-3;
+
+MT.SF = 2.5e-2;
+MT.SF_N = 0;
+MT.SF_A = 0;
+
+MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
 
 
 %% Initial conditions

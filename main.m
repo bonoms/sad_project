@@ -1,6 +1,7 @@
 %% TODO
 
 % Verify set modes
+% Add harmonics to B model
 % Add control
 %   - De-tumbling (Lorenzo)
 %       - MM B measurements (B-dot method)
@@ -33,12 +34,12 @@ MODEL.fixedStep = 0.1;
 MODEL.usePerts = 0;
 
 % Model Initialization
-[CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL] = initialize(MODEL.fixedStep);
+[CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, INITIAL] = initialize(MODEL.fixedStep);
 
 
 %% Simulation
 
-MODEL.stopTime = ORBIT.T * 0.25 * 4;
+MODEL.stopTime = ORBIT.T * 0.25;
 MODEL.out = sim(fullfile(ROOT, 'aura_mission.slx'), ...
     "StopTime", "MODEL.stopTime", ...
     "SolverType", "Fixed-step", ...
