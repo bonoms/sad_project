@@ -105,8 +105,8 @@ SS.Hold = ceil(SS.Sample_Time / fixedStep) * fixedStep;
 % Based on CubeStar Gen 2
 
 ST.Bias = skew(deg2rad(0.0004) * randn(1, 3));
-ST.A_misalign = skew(1e-7 * randn(1, 3));
-ST.A_error = skew(deg2rad([0.2 0.2 0.6] / 3) .* randn(1, 3));
+ST.A_misalign = skew(1e-7 * randn(1, 3)) + eye(3, 3);
+ST.A_error = skew(deg2rad([0.2 0.2 0.6] / 3) .* randn(1, 3)) + eye(3, 3);
 
 ST.Sample_Time = 1;
 ST.Delay = floor(ST.Sample_Time / fixedStep);
@@ -122,7 +122,7 @@ MM.SF_N = 5e-3;
 MM.SF_A = 0;
 
 MM.Bias = 8e-9 * randn(1, 3);
-MM.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
+MM.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) + eye(3, 3);
 
 MM.ctime = 100;
 MM.D_wn  = 15e-9 * sqrt(2 * fixedStep);
@@ -146,7 +146,7 @@ IMU.SF_N = 2e-3;
 IMU.SF_A = 0;
 
 IMU.Bias = deg2rad(0.07) * randn(1, 3);
-IMU.A_misalign = skew(deg2rad(0.25) * randn(3, 1));
+IMU.A_misalign = skew(deg2rad(0.25) * randn(3, 1)) + eye(3, 3);
 
 IMU.ctime = 100;                                        % Correlation time [s]
 IMU.D_wn  = deg2rad(0.002);                             % Rate Noise Density [rad/s/sqrt(Hz)]
@@ -169,6 +169,12 @@ CTR.detumble.k = -1e6;
 
 % Repointing
 
+CTR.rep.zeta = 1;
+CTR.rep.wn = 0.05;
+CTR.rep.kp = [Ix; Iy; Iz] * CTR.rep.wn^2;
+CTR.rep.kd = [Ix; Iy; Iz] * 2*CTR.rep.zeta*CTR.rep.wn;
+CTR.rep.correction = 1;
+
 % Target tracking
 
 %% Initial conditions
@@ -177,16 +183,16 @@ CTR.detumble.k = -1e6;
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad(3 * randn(1, 3));
+INITIAL.omega = deg2rad(3 * randn(1, 3))*0;
 
 % Attitude
-INITIAL.euler = deg2rad([0 0 0])';
+INITIAL.euler = deg2rad([45 2 60])';
 
 end
 
 
 function S = skew(v)
-S = [  1   -v(3)  v(2);
-      v(3)   1   -v(1);
-     -v(2)  v(1)   1  ];
+S = [  0   -v(3)  v(2);
+      v(3)   0   -v(1);
+     -v(2)  v(1)   0  ];
 end
