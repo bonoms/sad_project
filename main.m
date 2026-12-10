@@ -1,19 +1,14 @@
 %% TODO
 
-% Verify set modes
-% Add harmonics to B model
+% Add switch between modes (Alessandro)
+% Add harmonics to B model (Lorenzo) 
 % Add control
-%   - De-tumbling (Lorenzo)
-%       - MM B measurements (B-dot method)
-%   - Non-linear pointing (Alessandro)
-%       - omega
-%       - ST Euler 312
-%   - Linear pointing (Neha)
-%       - omega
-%       - ST Euler 312
 %   - Safe Mode (Misha)
 %       - omega
-% Add magnetorquer (Misha)
+% Optimal linear control (?)
+% Use magnetorquer (Misha)
+% Add annotations with formulas (Each ones)
+
 
 
 %% Console & Path

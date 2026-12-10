@@ -175,6 +175,9 @@ CTR.rep.kp = [Ix; Iy; Iz] * CTR.rep.wn^2;
 CTR.rep.kd = [Ix; Iy; Iz] * 2*CTR.rep.zeta*CTR.rep.wn;
 CTR.rep.correction = 1;
 
+CTR.LIN.Kp = CTR.rep.kp;
+CTR.LIN.Kd = CTR.rep.kd;
+
 % Target tracking
 
 %% Actuators
@@ -197,10 +200,10 @@ MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad(3 * randn(1, 3))*0;
+INITIAL.omega = deg2rad(3 * randn(1, 3)) * 0;
 
 % Attitude
-INITIAL.euler = deg2rad([45 2 60])';
+INITIAL.euler = deg2rad([1 0 0])';
 
 end
 
