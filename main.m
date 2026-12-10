@@ -1,6 +1,7 @@
 %% TODO
 
 % Verify set modes
+% Add harmonics to B model
 % Add control
 %   - De-tumbling (Lorenzo)
 %       - MM B measurements (B-dot method)
@@ -33,8 +34,7 @@ MODEL.fixedStep = 0.05;
 MODEL.usePerts = 0;
 
 % Model Initialization
-[CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL, CTR] = initialize(MODEL.fixedStep);
-
+[CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL] = initialize(MODEL.fixedStep);
 
 %% Simulation
 

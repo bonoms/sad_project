@@ -1,4 +1,4 @@
-function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, INITIAL, CTR] = initialize(fixedStep)
+function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL] = initialize(fixedStep)
 
 %% Physical Constants
 
@@ -176,6 +176,20 @@ CTR.rep.kd = [Ix; Iy; Iz] * 2*CTR.rep.zeta*CTR.rep.wn;
 CTR.rep.correction = 1;
 
 % Target tracking
+
+%% Actuators
+
+% Magnetic Torquer
+% Based on CubeSpace Gen2 CubeTorquer CR0006
+MT.m_max = 0.63;
+MT.T_coil = 7.6e-3;
+
+MT.SF = 2.5e-2;
+MT.SF_N = 0;
+MT.SF_A = 0;
+
+MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
+
 
 %% Initial conditions
 
