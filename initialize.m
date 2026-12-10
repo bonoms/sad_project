@@ -72,9 +72,7 @@ SC.rho_s = [0 0 0 0 0.10 0.10 0.10 0.10 0 0];
 SC.rho_d = [0 0 0 0 0.25 0.25 0.25 0.25 0 0];
 
 % Target orientation
-SC.Euler_Set = [0; 0; 0];
-SC.ST_Scan_omega = deg2rad(0.15) * [1 0 0];
-SC.SS_Signal_Threshold = 0.5;
+SC.Euler_Set = deg2rad([0 0 0])';
 
 %% SENSORS
 
@@ -113,7 +111,7 @@ ST.Delay = floor(ST.Sample_Time / fixedStep);
 ST.Hold = ceil(ST.Sample_Time / fixedStep) * fixedStep;
 
 ST.Max_Slew_Rate = deg2rad(0.3);
-ST.Sun_Size = deg2rad(90);
+ST.Sun_Size = deg2rad(70);
 
 % Magnetometer
 % Based on PNI RM3100
@@ -163,22 +161,20 @@ IMU.q = deg2rad(1 / 10485760);
 
 %% Control
 
-% Detumble
-
-CTR.detumble.k = -1e6;
+% Detumbling
+CTR.STB.k = 1e6;
+CTR.STB.omega_Min = ST.Max_Slew_Rate;
 
 % Repointing
+zeta = 1;
+omega_n = 0.05;
+CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
+CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
 
-CTR.rep.zeta = 1;
-CTR.rep.wn = 0.05;
-CTR.rep.kp = [Ix; Iy; Iz] * CTR.rep.wn^2;
-CTR.rep.kd = [Ix; Iy; Iz] * 2*CTR.rep.zeta*CTR.rep.wn;
-CTR.rep.correction = 1;
+% Inertial pointing
+CTR.LIN.Kp = CTR.NLN.Kp;
+CTR.LIN.Kd = CTR.NLN.Kd;
 
-CTR.LIN.Kp = CTR.rep.kp;
-CTR.LIN.Kd = CTR.rep.kd;
-
-% Target tracking
 
 %% Actuators
 
@@ -200,7 +196,7 @@ MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad(3 * randn(1, 3)) * 0;
+INITIAL.omega = deg2rad(3 * randn(1, 3));
 
 % Attitude
 INITIAL.euler = deg2rad([1 0 0])';
