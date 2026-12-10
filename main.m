@@ -5,7 +5,7 @@
 % Add control
 %   - Safe Mode (Misha)
 %       - omega
-% Optimal linear control (?)
+% Optimal linear control (Neha)
 % Use magnetorquer (Misha)
 % Add annotations with formulas (Each ones)
 
