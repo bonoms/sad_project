@@ -187,7 +187,7 @@ MT.SF = 2.5e-2;
 MT.SF_N = 0;
 MT.SF_A = 0;
 
-MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
+MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) + eye(3, 3);
 
 
 %% Initial conditions
