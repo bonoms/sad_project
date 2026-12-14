@@ -5,6 +5,7 @@
 % Optimal linear control (Neha)
 % Use magnetorquer (Misha)
 % Add annotations with formulas (Each ones)
+% Add rate transitions
 
 
 %% Console & Path
@@ -22,10 +23,10 @@ load_system(fullfile(ROOT, 'library', 'library.slx'));
 
 % Model Parameters
 MODEL.fixedStep = 0.1;
-MODEL.usePerts = 0;
+MODEL.usePerts = 1;
 
 % Model Initialization
-[CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL] = initialize(MODEL.fixedStep);
+[CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL, TIME] = initialize(MODEL.fixedStep);
 
 %% Simulation
 
