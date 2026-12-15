@@ -10,10 +10,10 @@ CONSTS.R_eq = CONSTS.R_mean / (1 - f)^(1 / 3);
 %% Spacecraft Orbital Parameters
 
 % Keplerian elements
-height = 2000;
+height = 800;
 ORBIT.sma = CONSTS.R_mean + height;
 ORBIT.ecc = 0.001;
-ORBIT.inc = deg2rad(30);
+ORBIT.inc = deg2rad(80);
 ORBIT.raan = 0;
 ORBIT.aop = 0;
 
@@ -167,13 +167,13 @@ CTR.STB.omega_Min = ST.Max_Slew_Rate;
 
 % Repointing
 zeta = 1;
-omega_n = 0.05;
+omega_n = ORBIT.n;
 CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
 CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
 
 % Inertial pointing
-CTR.LIN.Kp = CTR.NLN.Kp;
-CTR.LIN.Kd = CTR.NLN.Kd;
+CTR.LIN.Kp = 0.15e-3;
+CTR.LIN.Kd = 6e-4;
 
 
 %% Actuators
@@ -181,13 +181,12 @@ CTR.LIN.Kd = CTR.NLN.Kd;
 % Magnetic Torquer
 % Based on CubeSpace Gen2 CubeTorquer CR0006
 MT.m_max = 0.63;
-MT.T_coil = 7.6e-3;
 
-MT.SF = 2.5e-2;
+MT.SF = 2.5e-2 * 0;
 MT.SF_N = 0;
 MT.SF_A = 0;
 
-MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
+MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) * 0 + eye(3, 3);
 
 
 %% Initial conditions
@@ -196,7 +195,7 @@ MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1));
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad(3 * randn(1, 3));
+INITIAL.omega = deg2rad(1 * randn(1, 3)) * 0;
 
 % Attitude
 INITIAL.euler = deg2rad([1 0 0])';
