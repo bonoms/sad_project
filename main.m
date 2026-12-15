@@ -5,6 +5,7 @@
 % Optimal linear control (Neha)
 % Use magnetorquer (Misha)
 % Add annotations with formulas (Each ones)
+% Add rate transitions
 
 
 %% Console & Path
@@ -25,7 +26,7 @@ MODEL.fixedStep = 1;
 MODEL.usePerts = 0;
 
 % Model Initialization
-[CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL] = initialize(MODEL.fixedStep);
+[CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL, TIME] = initialize(MODEL.fixedStep);
 
 %% Simulation
 

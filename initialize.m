@@ -1,4 +1,4 @@
-function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL] = initialize(fixedStep)
+function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL, TIME] = initialize(fixedStep)
 
 %% Physical Constants
 
@@ -162,7 +162,7 @@ IMU.q = deg2rad(1 / 10485760);
 %% Control
 
 % Detumbling
-CTR.STB.k = 1e6;
+CTR.STB.k = 1e5;
 CTR.STB.omega_Min = ST.Max_Slew_Rate;
 
 % Repointing
@@ -170,6 +170,7 @@ zeta = 1;
 omega_n = ORBIT.n;
 CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
 CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
+
 
 % Inertial pointing
 CTR.LIN.Kp = 0.15e-3;
@@ -199,6 +200,21 @@ INITIAL.omega = deg2rad(1 * randn(1, 3)) * 0;
 
 % Attitude
 INITIAL.euler = deg2rad([1 0 0])';
+
+%% Mission Time 
+% https://aa.usno.navy.mil/faq/sun_approx
+
+start = '2014-05-26T13:30-05:00'; % date and time of mission start (UTC)
+TIME.epoch = datetime(start,'InputFormat','uuuu-MM-dd''T''HH:mmXXX','TimeZone','UTC');
+D = juliandate(TIME.epoch) - 2451545.0; % Days since J2000
+q = 280.459 + 0.98564736 * D; % Solar mean longitude [deg]
+g = 357.529 + 0.98560028*D;% Mean anomaly of the Sun
+TIME.lambda0 = deg2rad(mod(q + 1.915*sind(g) + 0.020*sind(2*g), 360)); % Solar ecliptic longitude [rad]
+
+%% Magnetic Environment
+
+computeMagEnv
+
 
 end
 
