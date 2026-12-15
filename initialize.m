@@ -30,7 +30,7 @@ SC.I = diag([Ix Iy Iz]);
 SC.I_inv = inv(SC.I);
 
 % Flowing current
-SC.j_B = [0.01 0.05 0.01];
+SC.j_B = [0.01 0.05 0.01]*0;
 
 % Panels normals
 SC.N_B = [ 1  0  0;
@@ -135,7 +135,7 @@ MM.Delay = floor(MM.Sample_Time / fixedStep);
 MM.Hold  = ceil(MM.Sample_Time / fixedStep) * fixedStep;
 MM.q     = 1 / 75 * 1e-6;
 
-MM.f_cutoff = 0.5;
+MM.f_cutoff = 0.05;
 
 % Inertial Measurement Unit
 % Based on Analog Devices ADIS16495-1
@@ -162,20 +162,34 @@ IMU.q = deg2rad(1 / 10485760);
 %% Control
 
 % Detumbling
-CTR.STB.k = 1e5;
+CTR.STB.k = 1e6;
 CTR.STB.omega_Min = ST.Max_Slew_Rate;
 
 % Repointing
-zeta = 1;
-omega_n = ORBIT.n;
-CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
-CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
+%zeta = 1;
+%omega_n = 0.0010;
+%CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
+%CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
 
+CTR.NLN.Kp = [5.70e-9;
+    1.02e-4;
+    7.11e-7];
+
+CTR.NLN.Kd = [1.76e-4;
+    3.36e-4;
+    2.45e-4];
 
 % Inertial pointing
-CTR.LIN.Kp = 0.15e-3;
-CTR.LIN.Kd = 6e-4;
 
+CTR.LIN.Kp = [1.1e-7;
+    3.5e-5;
+    8.5e-7];
+
+CTR.LIN.Kd = [2e-4;
+    8e-5;
+    1.6e-4];
+
+CTR.LIN.Ki = 0*1.5e-11;
 
 %% Actuators
 
@@ -196,10 +210,10 @@ MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) * 0 + eye(3, 3);
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad(1 * randn(1, 3)) * 0;
+INITIAL.omega = deg2rad(1 * randn(1, 3)*0);
 
 % Attitude
-INITIAL.euler = deg2rad([1 0 0])';
+INITIAL.euler = deg2rad([0 0 0])';
 
 %% Mission Time 
 % https://aa.usno.navy.mil/faq/sun_approx
@@ -210,10 +224,6 @@ D = juliandate(TIME.epoch) - 2451545.0; % Days since J2000
 q = 280.459 + 0.98564736 * D; % Solar mean longitude [deg]
 g = 357.529 + 0.98560028*D;% Mean anomaly of the Sun
 TIME.lambda0 = deg2rad(mod(q + 1.915*sind(g) + 0.020*sind(2*g), 360)); % Solar ecliptic longitude [rad]
-
-%% Magnetic Environment
-
-computeMagEnv
 
 
 end
