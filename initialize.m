@@ -95,7 +95,7 @@ SS.D_wn     = 1e-2 * SS.P_max;   % white
 SS.D_b      = 5e-3 * SS.P_max;   % pink
 SS.D_rw     = 1e-4 * SS.P_max;   % brown
 
-SS.Sample_Time = 0.1;
+SS.Sample_Time = 0.001;
 SS.Delay = floor(SS.Sample_Time / fixedStep);
 SS.Hold = ceil(SS.Sample_Time / fixedStep) * fixedStep;
 
@@ -135,7 +135,7 @@ MM.Delay = floor(MM.Sample_Time / fixedStep);
 MM.Hold  = ceil(MM.Sample_Time / fixedStep) * fixedStep;
 MM.q     = 1 / 75 * 1e-6;
 
-MM.f_cutoff = 0.05;
+MM.f_cutoff = 0.5;
 
 % Inertial Measurement Unit
 % Based on Analog Devices ADIS16495-1
@@ -210,10 +210,10 @@ MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) * 0 + eye(3, 3);
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad(1 * randn(1, 3)*0);
+INITIAL.omega = deg2rad(1 * randn(1, 3));
 
 % Attitude
-INITIAL.euler = deg2rad([0 0 0])';
+INITIAL.euler = deg2rad([30 0 0])';
 
 %% Mission Time 
 % https://aa.usno.navy.mil/faq/sun_approx
