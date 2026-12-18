@@ -34,15 +34,15 @@ SC.j_B = [0.01 0.05 0.01]*0;
 
 % Panels normals
 SC.N_B = [ 1  0  0;
-       -1  0  0;
-        0  1  0;
-        0 -1  0;
-        0  0  1;
-        0  0 -1;
-       -1  0  0;    % Solar Panel A
-       -1  0  0;    % Solar Panel B
-        1  0  0;    % Solar Panel A Backside
-        1  0  0]';  % Solar Panel B Backside
+          -1  0  0;
+           0  1  0;
+           0 -1  0;
+           0  0  1;
+           0  0 -1;
+          -1  0  0;    % Solar Panel A
+          -1  0  0;    % Solar Panel B
+           1  0  0;    % Solar Panel A Backside
+           1  0  0]';  % Solar Panel B Backside
 
 % Center of mass position
 SC.r_cm = [10; 3; 0] * 1e-2;
@@ -102,9 +102,11 @@ SS.Hold = ceil(SS.Sample_Time / fixedStep) * fixedStep;
 % STAR TRACKER
 % Based on CubeStar Gen 2
 
+ST.Sigma = deg2rad([0.2 0.2 0.6] / 3)';
+
 ST.Bias = skew(deg2rad(0.0004) * randn(1, 3));
 ST.A_misalign = skew(1e-7 * randn(1, 3)) + eye(3, 3);
-ST.A_error = skew(deg2rad([0.2 0.2 0.6] / 3) .* randn(1, 3)) + eye(3, 3);
+ST.A_error = skew(ST.Sigma .* randn(1, 3)) + eye(3, 3);
 
 ST.Sample_Time = 1;
 ST.Delay = floor(ST.Sample_Time / fixedStep);
@@ -159,37 +161,6 @@ IMU.Delay = floor(IMU.Sample_Time / fixedStep);
 IMU.Hold = ceil(IMU.Sample_Time / fixedStep) * fixedStep;
 IMU.q = deg2rad(1 / 10485760);
 
-%% Control
-
-% Detumbling
-CTR.STB.k = 1e6;
-CTR.STB.omega_Min = ST.Max_Slew_Rate;
-
-% Repointing
-%zeta = 1;
-%omega_n = 0.0010;
-%CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
-%CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
-
-CTR.NLN.Kp = [5.70e-9;
-    1.02e-4;
-    7.11e-7];
-
-CTR.NLN.Kd = [1.76e-4;
-    3.36e-4;
-    2.45e-4];
-
-% Inertial pointing
-
-CTR.LIN.Kp = [1.1e-7;
-    3.5e-5;
-    8.5e-7];
-
-CTR.LIN.Kd = [2e-4;
-    8e-5;
-    1.6e-4];
-
-CTR.LIN.Ki = 0*1.5e-11;
 
 %% Actuators
 
@@ -204,16 +175,69 @@ MT.SF_A = 0;
 MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) * 0 + eye(3, 3);
 
 
+%% Control
+
+P_312 = [0 0 1;
+         1 0 0;
+         0 1 0];
+
+% Detumbling
+
+CTR.STB.k = 1e6;
+CTR.STB.omega_Min = ST.Max_Slew_Rate;
+CTR.STB.f_cutoff = 0.05;
+
+% Slew Maneuver
+%zeta = 1;
+%omega_n = 0.0010;
+%CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
+%CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
+
+Kp = [5.70e-9; 1.02e-4; 7.11e-7];
+Kd = [1.76e-4; 3.36e-4; 2.45e-4];
+CTR.SLEW.K = [diag(Kp) * P_312', diag(Kd)];
+
+% Inertial pointing
+
+CTR.A = [zeros(3), P_312;
+         zeros(3), zeros(3)];
+CTR.B = [zeros(3);
+         SC.I_inv];
+CTR.C = [eye(3), zeros(3)];
+CTR.D = zeros(3);
+
+euler_max = deg2rad(30);
+omega_max = deg2rad(0.3);
+torque_max = MT.m_max * 2e-5;
+
+Q = [eye(3) / euler_max^2, zeros(3); 
+     zeros(3), eye(3) / omega_max^2];
+R = eye(3) / torque_max^2;
+
+[~, CTR.K] = icare(CTR.A, CTR.B, Q, R);
+
+% Lorenzo, uncomment this and use it
+% Kp = [1.1e-7; 3.5e-5; 8.5e-7];
+% Kd = [2e-4; 8e-5; 1.6e-4];
+% CTR.K = [diag(Kp) * P_312', diag(Kd)];
+
+F = CTR.B;
+W = eye(3) * 1e-15 * fixedStep;
+V = diag(ST.Sigma.^2) * ST.Sample_Time;
+
+[~, L_T] = icare(CTR.A', CTR.C', F * W * F', V);
+CTR.L = L_T';
+
 %% Initial conditions
 
 % True anomaly
 INITIAL.ta = 0;
 
 % Angular velocity
-INITIAL.omega = deg2rad(1 * randn(1, 3));
+INITIAL.omega = deg2rad(1 * randn(1, 3)) * 0;
 
 % Attitude
-INITIAL.euler = deg2rad([30 0 0])';
+INITIAL.euler = deg2rad([4 0 0])';
 
 %% Mission Time 
 % https://aa.usno.navy.mil/faq/sun_approx
