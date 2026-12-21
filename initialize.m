@@ -1,4 +1,4 @@
-function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL, TIME] = initialize(fixedStep)
+function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL, TIME] = initialize(fixedStep, n_orbits)
 
 %% Physical Constants
 
@@ -6,6 +6,9 @@ CONSTS.mu = astroConstants(13);
 CONSTS.R_mean = astroConstants(23);
 f = astroConstants(43);
 CONSTS.R_eq = CONSTS.R_mean / (1 - f)^(1 / 3);
+CONSTS.omega = 7.29210e-05;
+CONSTS.H0 = 2.98059e-05;
+CONSTS.magn_tilt = deg2rad(11.5);
 
 %% Spacecraft Orbital Parameters
 
@@ -16,7 +19,7 @@ ORBIT.ecc = 0.001;
 ORBIT.inc = deg2rad(80);
 ORBIT.raan = 0;
 ORBIT.aop = 0;
-
+ORBIT.ta0 = 0;
 ORBIT.n = sqrt(CONSTS.mu / ORBIT.sma^3);
 ORBIT.T = 2 * pi / ORBIT.n;
 
@@ -71,8 +74,6 @@ SC.rho_s = [0 0 0 0 0.10 0.10 0.10 0.10 0 0];
 % Diffuse reflection coefficients
 SC.rho_d = [0 0 0 0 0.25 0.25 0.25 0.25 0 0];
 
-% Target orientation
-SC.Euler_Set = deg2rad([0 0 0])';
 
 %% SENSORS
 
@@ -177,28 +178,29 @@ MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) * 0 + eye(3, 3);
 
 %% Control
 
+% Target Orientation
+CTR.Set_Euler312 = deg2rad([0 0 0])';
+
+% Permutation Matrix
 P_312 = [0 0 1;
          1 0 0;
          0 1 0];
 
 % Detumbling
-
 CTR.STB.k = 1e6;
 CTR.STB.omega_Min = ST.Max_Slew_Rate;
 CTR.STB.f_cutoff = 0.05;
 
 % Slew Maneuver
-%zeta = 1;
-%omega_n = 0.0010;
-%CTR.NLN.Kp = [Ix; Iy; Iz] * omega_n^2;
-%CTR.NLN.Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
-
+% zeta = 1;
+% omega_n = 0.0010;
+% Kp = [Ix; Iy; Iz] * omega_n^2;
+% Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
 Kp = [5.70e-9; 1.02e-4; 7.11e-7];
 Kd = [1.76e-4; 3.36e-4; 2.45e-4];
 CTR.SLEW.K = [diag(Kp) * P_312', diag(Kd)];
 
 % Inertial pointing
-
 CTR.A = [zeros(3), P_312;
          zeros(3), zeros(3)];
 CTR.B = [zeros(3);
@@ -206,20 +208,15 @@ CTR.B = [zeros(3);
 CTR.C = [eye(3), zeros(3)];
 CTR.D = zeros(3);
 
-euler_max = deg2rad(30);
-omega_max = deg2rad(0.3);
+euler_max = deg2rad(10);
+omega_max = deg2rad(0.1);
 torque_max = MT.m_max * 2e-5;
 
-Q = [eye(3) / euler_max^2, zeros(3); 
-     zeros(3), eye(3) / omega_max^2];
-R = eye(3) / torque_max^2;
+CTR.Q = [eye(3) / euler_max^2, zeros(3); 
+         zeros(3), eye(3) / omega_max^2];
+CTR.R = eye(3) / torque_max^2;
 
-[~, CTR.K] = icare(CTR.A, CTR.B, Q, R);
-
-% Lorenzo, uncomment this and use it
-% Kp = [1.1e-7; 3.5e-5; 8.5e-7];
-% Kd = [2e-4; 8e-5; 1.6e-4];
-% CTR.K = [diag(Kp) * P_312', diag(Kd)];
+[CTR.t_table, CTR.K_table] = get_K_optimal(0, n_orbits * ORBIT.T, CTR.A, CTR.B, CTR.Q, CTR.R, CTR.Set_Euler312, CONSTS, ORBIT);
 
 F = CTR.B;
 W = eye(3) * 1e-15 * fixedStep;
@@ -230,14 +227,11 @@ CTR.L = L_T';
 
 %% Initial conditions
 
-% True anomaly
-INITIAL.ta = 0;
-
 % Angular velocity
 INITIAL.omega = deg2rad(1 * randn(1, 3)) * 0;
 
 % Attitude
-INITIAL.euler = deg2rad([4 0 0])';
+INITIAL.euler = deg2rad([0 0 0])';
 
 %% Mission Time 
 % https://aa.usno.navy.mil/faq/sun_approx
