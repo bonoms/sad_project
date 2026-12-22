@@ -1,4 +1,4 @@
-function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL, TIME] = initialize(fixedStep, n_orbits)
+function [CONSTS, ORBIT, SC, SS, ST, MM, IMU, MT, CTR, INITIAL, TIME] = initialize(fixedStep, n_orbits, initalEuler, initialOmega, targetEuler)
 
 %% Physical Constants
 
@@ -19,7 +19,7 @@ ORBIT.ecc = 0.001;
 ORBIT.inc = deg2rad(80);
 ORBIT.raan = 0;
 ORBIT.aop = 0;
-ORBIT.ta0 = 0;
+ORBIT.ta0 = deg2rad(0);
 ORBIT.n = sqrt(CONSTS.mu / ORBIT.sma^3);
 ORBIT.T = 2 * pi / ORBIT.n;
 
@@ -33,7 +33,7 @@ SC.I = diag([Ix Iy Iz]);
 SC.I_inv = inv(SC.I);
 
 % Flowing current
-SC.j_B = [0.01 0.05 0.01]*0;
+SC.j_B = 0*[0.01 0.05 0.01]/1000;
 
 % Panels normals
 SC.N_B = [ 1  0  0;
@@ -114,7 +114,7 @@ ST.Delay = floor(ST.Sample_Time / fixedStep);
 ST.Hold = ceil(ST.Sample_Time / fixedStep) * fixedStep;
 
 ST.Max_Slew_Rate = deg2rad(0.3);
-ST.Sun_Size = deg2rad(70);
+ST.Sun_Size = deg2rad(20);
 
 % Magnetometer
 % Based on PNI RM3100
@@ -179,7 +179,8 @@ MT.A_misalign = skew(deg2rad(0.5) * randn(3, 1)) * 0 + eye(3, 3);
 %% Control
 
 % Target Orientation
-CTR.Set_Euler312 = deg2rad([0 0 0])';
+
+CTR.Set_Euler312 = targetEuler;
 
 % Permutation Matrix
 P_312 = [0 0 1;
@@ -189,16 +190,7 @@ P_312 = [0 0 1;
 % Detumbling
 CTR.STB.k = 1e6;
 CTR.STB.omega_Min = ST.Max_Slew_Rate;
-CTR.STB.f_cutoff = 0.05;
-
-% Slew Maneuver
-% zeta = 1;
-% omega_n = 0.0010;
-% Kp = [Ix; Iy; Iz] * omega_n^2;
-% Kd = [Ix; Iy; Iz] * 2 * zeta * omega_n;
-Kp = [5.70e-9; 1.02e-4; 7.11e-7];
-Kd = [1.76e-4; 3.36e-4; 2.45e-4];
-CTR.SLEW.K = [diag(Kp) * P_312', diag(Kd)];
+CTR.STB.f_cutoff = 0.01;
 
 % Inertial pointing
 CTR.A = [zeros(3), P_312;
@@ -225,13 +217,33 @@ V = diag(ST.Sigma.^2) * ST.Sample_Time;
 [~, L_T] = icare(CTR.A', CTR.C', F * W * F', V);
 CTR.L = L_T';
 
+% Slew Maneuver
+
+e_ref = deg2rad([20; 45; 30]);
+omega_ref = deg2rad(0.2);
+rho = 2000; % actuation penalty, lower means more control effort
+
+Q = [diag(1./e_ref.^2), zeros(3);
+     zeros(3), eye(3)/omega_ref^2];
+
+R = rho * eye(3)/torque_max^2;
+
+CTR.SLEW.K = lqr(CTR.A, CTR.B, Q, R);
+CTR.SLEW.KP = CTR.SLEW.K(:, 1:3);
+CTR.SLEW.KD = CTR.SLEW.K(:, 4:6);
+CTR.SLEW.omega_max = 0.5 * ST.Max_Slew_Rate; % Safety margin below 0.3 deg/s
+
+CTR.SLEW.Kv = -CTR.SLEW.KD\CTR.SLEW.KP;
+
 %% Initial conditions
 
+
+
 % Angular velocity
-INITIAL.omega = deg2rad(1 * randn(1, 3)) * 0;
+INITIAL.euler = initalEuler; 
 
 % Attitude
-INITIAL.euler = deg2rad([0 0 0])';
+INITIAL.omega = initialOmega;
 
 %% Mission Time 
 % https://aa.usno.navy.mil/faq/sun_approx
