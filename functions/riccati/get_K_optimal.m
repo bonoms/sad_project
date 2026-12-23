@@ -5,13 +5,13 @@ function [t_table, K_table] = get_K_optimal(t0, t1, A, B, Q, R, Set_Euler312, CO
     Set_A_BN = Euler312ToDCM(Set_Euler312);
 
     R_inv = inv(R);
-    Svf = reshape(Q, 36, 1);
+    Pvf = reshape(Q, 36, 1);
 
     get_B_eff_t = @(t) get_B_eff(t, B, Set_A_BN, CONSTS, ORBIT);
 
-    prde = @(t, Sv) rhs_riccati(Sv, A, get_B_eff_t(t), Q, R_inv);
+    prde = @(t, Pv) rhs_riccati(Pv, A, get_B_eff_t(t), Q, R_inv);
     opts = odeset('RelTol', 1e-7, 'AbsTol', 1e-9);
-    Pv_sol = ode45(prde, tspan, Svf, opts);
+    Pv_sol = ode45(prde, tspan, Pvf, opts);
 
     N_points = 1000;
     t_table = linspace(t0, t1, N_points);
