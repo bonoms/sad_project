@@ -4,6 +4,7 @@
 % Add annotations with formulas
 % Perturbations (fix magnetic add aero)
 
+
 %% Script
 
 clear;
@@ -18,7 +19,7 @@ load_system(fullfile(ROOT, 'library', 'library.slx'));
 % Model Parameters
 MODEL.fixedStep = 0.1;
 MODEL.usePerts = 1;
-MODEL.n_orbits = 0.5;
+MODEL.n_orbits = 1;
 
 % Model Initialization
 [CONSTS, ORBIT, SC, SENSORS, TORQUERS, CTR, INITIAL] = initialize(MODEL);
