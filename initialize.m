@@ -11,7 +11,7 @@ function [CONSTS, ORBIT, SC, SENSORS, TORQUERS, CTR, INITIAL] = initialize(MODEL
     % Initial conditions
     INITIAL.omega = deg2rad(1 * randn(3, 1));
     INITIAL.euler = deg2rad([90 0 0])';
-    INITIAL.target = deg2rad([15, 20, 30])';
+    INITIAL.target = deg2rad([0, 20, -90])';
     
     % Devices
     SENSORS.SS = init_SS(MODEL, SC);

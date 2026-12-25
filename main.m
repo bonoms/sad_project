@@ -1,9 +1,6 @@
 %% TODO
 
-% Add switch between modes
 % Add annotations with formulas
-% Perturbations (fix magnetic add aero)
-
 
 %% Script
 

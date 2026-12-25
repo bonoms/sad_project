@@ -12,5 +12,5 @@ function ST = init_ST(MODEL)
     ST.Hold = ceil(ST.Sample_Time / MODEL.fixedStep) * MODEL.fixedStep;
     
     ST.Max_Slew_Rate = deg2rad(0.3);
-    ST.Sun_Size = deg2rad(70);
+    ST.Min_Sun_Angle = deg2rad(50);
 end

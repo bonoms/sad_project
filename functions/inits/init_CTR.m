@@ -1,19 +1,21 @@
 function CTR = init_CTR(MODEL, CONSTS, ORBIT, SC, ST, MT, INITIAL)
-    % Permutation Matrix
-    P_312 = [0 0 1;
-             1 0 0;
-             0 1 0];
-    
     % Detumbling
     CTR.STB.k = 1e6;
     CTR.STB.f_cutoff = 0.01;
     CTR.STB.omega_turnoff = ST.Max_Slew_Rate * 0.5;
     
+    % Mapping matrix
+    theta = INITIAL.target(2);
+    psi = INITIAL.target(3);
+    R1 = rotmat([1 0 0]', -theta);
+    R2 = rotmat([0 1 0]', -psi);
+    M_312 = [R2 * R1 * [0; 0; 1], R2 * [1; 0; 0], [0; 1; 0]];
+
     % Inertial pointing
-    CTR.A = [zeros(3), P_312;
-        zeros(3), zeros(3)];
+    CTR.A = [zeros(3), inv(M_312);
+             zeros(3), zeros(3)];
     CTR.B = [zeros(3);
-        SC.I_inv];
+             SC.I_inv];
     CTR.C = [eye(3), zeros(3)];
     CTR.D = zeros(3);
     

@@ -13,10 +13,10 @@ function SC = init_SC()
                0 -1  0;
                0  0  1;
                0  0 -1;
-              -1  0  0;    % Solar Panel A
-              -1  0  0;    % Solar Panel B
-               1  0  0;    % Solar Panel A Backside
-               1  0  0]';  % Solar Panel B Backside
+              -1  0  0;    % Solar Panel B1
+              -1  0  0;    % Solar Panel B2
+               1  0  0;    % Solar Panel A1
+               1  0  0]';  % Solar Panel A2
     
     % Center of mass position
     SC.r_cm = [10 3 0]' * 1e-2;
@@ -28,10 +28,10 @@ function SC = init_SC()
                0   -10   0;
                0     0   5;
                0     0  -5;
-             -15    25   0;              % Solar Panel A
-             -15   -25   0;              % Solar Panel B
-             -15    25   0;              % Solar Panel A Backside
-             -15   -25   0]' * 1e-2;     % Solar Panel B Backside
+             -15    25   0;              % Solar Panel B1
+             -15   -25   0;              % Solar Panel B2
+             -15    25   0;              % Solar Panel A1
+             -15   -25   0]' * 1e-2;     % Solar Panel A2
     
     % Panel center points wrt center of mass
     SC.r_F = r_geo - SC.r_cm;
@@ -40,8 +40,8 @@ function SC = init_SC()
     SC.Area  = [2 2 3 3 6 6 3 3 3 3] * 1e-2;
     
     % Specular reflection coefficients
-    SC.rho_s = [0 0 0 0 0.10 0.10 0.10 0.10 0 0];
+    SC.rho_s = [0 0 0 0 0.10 0.10 0.10 0.10 0.10 0.10];
     
     % Diffuse reflection coefficients
-    SC.rho_d = [0 0 0 0 0.25 0.25 0.25 0.25 0 0];
+    SC.rho_d = [0 0 0 0 0.25 0.25 0.25 0.25 0.25 0.25];
 end
