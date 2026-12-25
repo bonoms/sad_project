@@ -35,13 +35,13 @@ function CTR = init_CTR(MODEL, CONSTS, ORBIT, SC, ST, MT, INITIAL)
     CTR.L = L_T';
     
     % Slew Maneuver
-    angle_ref = deg2rad(20);
-    omega_ref = deg2rad(0.2);
-    rho = 2000; % actuation penalty, lower means more control effort
+    angle_ref = deg2rad(10);
+    omega_ref = deg2rad(0.1);
+    rho = 10; % actuation penalty, lower means more control effort
     
     Q = [eye(3) / angle_ref^2, zeros(3);
          zeros(3), eye(3) / omega_ref^2];
-    R = rho * eye(3) / torque_max^2;
+    R = eye(3) / torque_max^2;
     
     CTR.SLEW.K = lqr(CTR.A, CTR.B, Q, R);
     CTR.SLEW.Kp = CTR.SLEW.K(:, 1:3);
