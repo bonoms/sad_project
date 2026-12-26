@@ -20,6 +20,4 @@ function MM = init_MM(MODEL)
     MM.Delay = floor(MM.Sample_Time / MODEL.fixedStep);
     MM.Hold  = ceil(MM.Sample_Time / MODEL.fixedStep) * MODEL.fixedStep;
     MM.q     = 1 / 75 * 1e-6;
-    
-    MM.f_cutoff = 0.05;
 end

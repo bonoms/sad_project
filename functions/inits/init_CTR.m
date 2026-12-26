@@ -36,8 +36,8 @@ function CTR = init_CTR(MODEL, CONSTS, ORBIT, SC, ST, MT, INITIAL)
     [~, L_T] = icare(CTR.A', CTR.C', F * W * F', V);
     CTR.L = L_T';
     
-    omega_n = 0.005;
-    zeta = 0.8;
+    omega_n = 0.0015;
+    zeta = 1.0;
     CTR.SLEW.Kp = omega_n^2 * SC.I;
     CTR.SLEW.Kd = 2 * zeta * omega_n * SC.I;
 
