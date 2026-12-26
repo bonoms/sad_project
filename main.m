@@ -16,7 +16,7 @@ load_system(fullfile(ROOT, 'library', 'library.slx'));
 % Model Parameters
 MODEL.fixedStep = 0.1;
 MODEL.usePerts = 1;
-MODEL.n_orbits = 3;
+MODEL.n_orbits = 2;
 
 % Model Initialization
 [CONSTS, ORBIT, SC, SENSORS, TORQUERS, CTR, INITIAL] = initialize(MODEL);

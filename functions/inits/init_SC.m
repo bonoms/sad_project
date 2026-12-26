@@ -3,9 +3,6 @@ function SC = init_SC()
     SC.I = diag([0.087 0.067 0.033]);
     SC.I_inv = inv(SC.I);
     
-    % Flowing current
-    SC.j_B = [0.01 0.05 0.01]' * 0;
-    
     % Panels normals
     SC.N_B = [ 1  0  0;
               -1  0  0;
